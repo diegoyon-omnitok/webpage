@@ -25,6 +25,15 @@ type ProductFeatureCarouselProps = {
   sectionSubtitle: string;
   labels: readonly string[];
   features: ProductFeatureCarouselItem[];
+  /**
+   * CTA de cierre del bloque. Los valores por defecto son los de LATAM (español).
+   * Cada mercado que reutilice este componente DEBE pasar su propio texto y destino:
+   * las páginas de USA mostraban este CTA en español apuntando a /es/contacto.
+   * (Brasil usa su propio fork en markets/brasil/sections.)
+   */
+  ctaEyebrow?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
 };
 
 function FeatureVisualCell({
@@ -84,6 +93,9 @@ export default function ProductFeatureCarousel({
   sectionSubtitle,
   labels,
   features,
+  ctaEyebrow = "¿Te identificas con esto?",
+  ctaLabel = "Agenda una conversación",
+  ctaHref = "/es/contacto",
 }: ProductFeatureCarouselProps) {
   return (
     <section className="py-12 lg:py-20 bg-gray-50 box-border w-full">
@@ -140,12 +152,12 @@ export default function ProductFeatureCarousel({
         </div>
 
         <div className="flex flex-col items-center gap-4 mt-12 pt-10 border-t border-gray-200">
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">¿Te identificas con esto?</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-accent">{ctaEyebrow}</p>
           <Link
-            href="/es/contacto"
+            href={ctaHref}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white gradient-brand hover:opacity-90 transition-opacity shadow-lg"
           >
-            Agenda una conversación <ArrowRight size={17} />
+            {ctaLabel} <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
       </div>

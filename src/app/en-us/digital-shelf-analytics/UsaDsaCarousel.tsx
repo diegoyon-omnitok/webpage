@@ -4,6 +4,7 @@ import { LayoutGrid, SlidersHorizontal, BellRing, FileText, Sparkles } from "luc
 import ProductFeatureCarousel, {
   type ProductFeatureCarouselItem,
 } from "@/components/sections/ProductFeatureCarousel";
+import { canonicalRoutes } from "@/lib/markets";
 import {
   PricingMatrixMockup,
   AvailabilityMockup,
@@ -67,6 +68,11 @@ export default function UsaDsaCarousel() {
       sectionSubtitle="Every DSA feature combines continuous monitoring with an AI layer that transforms signals into concrete answers for your team."
       labels={["", "", "", "", ""]}
       features={features}
+      // CTA de cierre en inglés y hacia el contacto de USA (antes heredaba el
+      // texto en español y el enlace a /es/contacto del componente compartido).
+      ctaEyebrow="Sound familiar?"
+      ctaLabel="Book a demo"
+      ctaHref={canonicalRoutes.usa.contact}
     />
   );
 }

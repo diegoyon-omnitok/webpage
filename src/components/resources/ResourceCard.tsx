@@ -63,7 +63,7 @@ export default function ResourceCard({ resource, source = "library" }: ResourceC
         </p>
 
         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-all group-hover:gap-2.5">
-          Ver recurso <ArrowRight size={14} />
+          {resource.cardCta ?? "Ver recurso"} <ArrowRight size={14} />
         </span>
       </div>
     </Link>

@@ -6,6 +6,11 @@ import { fileURLToPath } from "node:url";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  // Los PDF de estudios protegidos viven fuera de /public (sin URL pública) y solo los lee
+  // la ruta de descarga después de que HubSpot confirma el envío: se incluyen en su función.
+  outputFileTracingIncludes: {
+    "/api/recursos/descarga": ["./private/recursos/**/*"],
+  },
   turbopack: {
     root: projectRoot,
     resolveAlias: {

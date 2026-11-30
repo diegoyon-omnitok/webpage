@@ -214,9 +214,11 @@ function getChangeFreq(path: string): MetadataRoute.Sitemap[number]["changeFrequ
 /*  lastModified: fecha real de publicación para posts del blog        */
 /* ------------------------------------------------------------------ */
 
-const blogDates = new Map<string, string>(
-  [...latamBlogPosts, ...usaBlogPosts, ...brasilBlogPosts].map((post) => [post.path, post.publishedAt]),
-);
+const blogDates = new Map<string, string>([
+  ...[...latamBlogPosts, ...usaBlogPosts, ...brasilBlogPosts].map((post): [string, string] => [post.path, post.publishedAt]),
+  // Landings de recursos: fecha de publicación del recurso.
+  ...resources.map((resource): [string, string] => [resourcePath(resource.slug), resource.date]),
+]);
 
 const STATIC_LAST_MODIFIED = new Date("2026-06-10");
 

@@ -81,14 +81,14 @@ export default function ResourceWideCard({
 
         {/* CTA en flujo para mobile y tablet */}
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-primary transition-all group-hover:gap-2.5 lg:hidden">
-          Ver {resourceNounBare(resource.type)} <ArrowRight size={15} />
+          {resource.cardCta ?? `Ver ${resourceNounBare(resource.type)}`} <ArrowRight size={15} />
         </span>
       </div>
 
       {/* CTA como tercera columna en desktop */}
       <div className="hidden items-center pr-10 lg:flex">
         <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-primary/20 bg-primary/[0.04] px-5 py-3 text-sm font-bold text-primary transition-all group-hover:gap-3 group-hover:bg-primary/[0.08]">
-          Ver {resourceNounBare(resource.type)} <ArrowRight size={15} />
+          {resource.cardCta ?? `Ver ${resourceNounBare(resource.type)}`} <ArrowRight size={15} />
         </span>
       </div>
     </Link>

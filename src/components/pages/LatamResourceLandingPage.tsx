@@ -21,6 +21,7 @@ import ResourceCover from "@/components/resources/ResourceCover";
 import ResourceCard from "@/components/resources/ResourceCard";
 import ResourceWideCard from "@/components/resources/ResourceWideCard";
 import ResourceDownloadForm from "@/components/resources/ResourceDownloadForm";
+import GatedResourceDownloadForm from "@/components/resources/GatedResourceDownloadForm";
 import ResourceSummary from "@/components/resources/ResourceSummary";
 import ResourceViewTracker from "@/components/resources/ResourceViewTracker";
 import {
@@ -46,11 +47,16 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
         ? "aspect-video"
         : "aspect-[4/5]";
 
+  // Campos opcionales de la landing (ver src/data/resources.ts); sin ellos, diseño por defecto.
+  const heading = resource.landingTitle ?? resource.title;
+  const lead = resource.landingDescription ?? resource.description;
+  const gated = resource.gatedDownload;
+
   const resourceSchema = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    name: resource.title,
-    description: resource.description,
+    name: heading,
+    description: lead,
     url: `${SITE_URL}${resourcePath(resource.slug)}`,
     inLanguage: "es",
     learningResourceType: typeLabel,
@@ -68,28 +74,37 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
       <section className="relative overflow-hidden gradient-hero pt-28 pb-16">
         <div className="relative mx-auto max-w-6xl px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className="rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white"
-              style={{ background: "#FF6AAA" }}
-            >
-              {typeLabel}
-            </span>
-            {resource.topics.slice(0, 2).map((topic) => (
+            {resource.eyebrow ? (
               <span
-                key={topic}
-                className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold text-white/80"
+                className="rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white"
+                style={{ background: "#FF6AAA" }}
               >
-                {resourceTopicLabels[topic]}
+                {resource.eyebrow}
               </span>
-            ))}
+            ) : (
+              <>
+                <span
+                  className="rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white"
+                  style={{ background: "#FF6AAA" }}
+                >
+                  {typeLabel}
+                </span>
+                {resource.topics.slice(0, 2).map((topic) => (
+                  <span
+                    key={topic}
+                    className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold text-white/80"
+                  >
+                    {resourceTopicLabels[topic]}
+                  </span>
+                ))}
+              </>
+            )}
           </div>
 
           <h1 className="mt-6 max-w-3xl text-3xl font-bold leading-tight text-white lg:text-[40px]">
-            {resource.title}
+            {heading}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">
-            {resource.description}
-          </p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70">{lead}</p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 translate-y-px">
           <svg viewBox="0 0 1440 40" fill="none" className="block w-full">
@@ -109,12 +124,14 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
         ]}
       />
 
-      {/* ── 2 · Descarga: portada + qué aprenderás | formulario ── */}
+      {/* ── 2 · Descarga: portada + qué aprenderás | formulario ──
+          Con entrega protegida (gatedDownload), en móvil el formulario va primero, justo
+          después de la bajada; en escritorio sigue junto a la portada. */}
       <section className="bg-white pb-16 pt-4 lg:pb-20">
         <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
             {/* Portada + qué aprenderás */}
-            <div>
+            <div className={gated ? "order-2 lg:order-1" : undefined}>
               {/* Banner (16:9), página de PDF (4:3) o tapa vertical (4:5). */}
               <div
                 className={`mx-auto w-full lg:mx-0 ${
@@ -126,18 +143,41 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
                     aria-hidden
                     className="absolute inset-x-5 -bottom-2.5 h-7 rounded-3xl bg-primary/15 blur-xl"
                   />
-                  <div
-                    className={`relative overflow-hidden rounded-2xl shadow-card-hover ring-1 ring-black/5 ${coverAspectClass}`}
-                  >
-                    <ResourceCover resource={resource} variant="hero" priority />
-                  </div>
+                  {gated ? (
+                    // La portada lleva al formulario: el PDF solo se entrega tras el envío.
+                    <a
+                      href="#formulario"
+                      aria-label={`Ir al formulario para descargar ${heading}`}
+                      className={`relative block overflow-hidden rounded-2xl shadow-card-hover ring-1 ring-black/5 transition-transform hover:-translate-y-0.5 ${coverAspectClass}`}
+                    >
+                      <ResourceCover resource={resource} variant="hero" priority />
+                    </a>
+                  ) : (
+                    <div
+                      className={`relative overflow-hidden rounded-2xl shadow-card-hover ring-1 ring-black/5 ${coverAspectClass}`}
+                    >
+                      <ResourceCover resource={resource} variant="hero" priority />
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {resource.highlight ? (
+                <div
+                  className="mt-9 rounded-2xl border px-6 py-5"
+                  style={{ borderColor: "rgba(255,106,170,0.28)", background: "rgba(255,106,170,0.06)" }}
+                >
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "#D6005F" }}>
+                    Dato destacado
+                  </p>
+                  <p className="mt-2 text-[17px] font-semibold leading-relaxed text-gray-900">{resource.highlight}</p>
+                </div>
+              ) : null}
 
               {resource.learnings.length > 0 ? (
                 <div className="mt-9">
                   <p className="text-sm font-bold text-gray-900">
-                    {resourceLearnHeading(resource.type)}
+                    {resource.learningsTitle ?? resourceLearnHeading(resource.type)}
                   </p>
                   <ul className="mt-4 space-y-3">
                     {resource.learnings.map((item) => (
@@ -152,19 +192,29 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
                       </li>
                     ))}
                   </ul>
+                  {resource.scopeNote ? (
+                    <p className="mt-6 text-sm leading-relaxed text-gray-500">{resource.scopeNote}</p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
 
             {/* Formulario */}
-            <div id="formulario" className="scroll-mt-28 lg:sticky lg:top-28">
-              <ResourceDownloadForm
-                ebookIdentifier={resource.ebookIdentifier}
-                resourceTitle={resource.title}
-                resourceType={resource.type}
-                hubspotFormId={resource.hubspotFormId}
-                downloadUrl={resource.file}
-              />
+            <div
+              id="formulario"
+              className={`scroll-mt-28 lg:sticky lg:top-28 ${gated ? "order-1 lg:order-2" : ""}`.trim()}
+            >
+              {gated ? (
+                <GatedResourceDownloadForm slug={resource.slug} resourceTitle={heading} copy={gated} />
+              ) : (
+                <ResourceDownloadForm
+                  ebookIdentifier={resource.ebookIdentifier}
+                  resourceTitle={resource.title}
+                  resourceType={resource.type}
+                  hubspotFormId={resource.hubspotFormId}
+                  downloadUrl={resource.file}
+                />
+              )}
             </div>
           </div>
         </div>

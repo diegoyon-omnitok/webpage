@@ -64,7 +64,7 @@ export default function ResourceFeaturedCard({ resource }: { resource: Resource 
         <p className="mt-4 text-[15px] leading-relaxed text-gray-500">{resource.description}</p>
 
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-primary transition-all group-hover:gap-2.5">
-          Ver recurso <ArrowRight size={15} />
+          {resource.cardCta ?? "Ver recurso"} <ArrowRight size={15} />
         </span>
       </div>
     </Link>

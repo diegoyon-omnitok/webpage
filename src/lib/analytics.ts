@@ -24,6 +24,8 @@ export type ResourceEvent =
   | "ebook_cta_click"
   | "ebook_form_start"
   | "ebook_form_submit"
+  /** Envío rechazado: validación, correo no corporativo o error de envío. No es conversión. */
+  | "ebook_form_error"
   /** Clic en el botón de descarga del PDF, ya con el formulario enviado. */
   | "ebook_download"
   | "related_resource_click";

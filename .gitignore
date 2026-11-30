@@ -49,3 +49,7 @@ next-env.d.ts
 
 # local preview assets (not for production)
 /.preview/
+
+# descargas protegidas: el repo es público, así que solo se sube el archivo cifrado (.enc);
+# el PDF en claro nunca se versiona (ver src/lib/gated-resources.ts)
+/private/**/*.pdf

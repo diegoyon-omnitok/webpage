@@ -293,6 +293,8 @@ export async function generateMetadata(props: {
       description: resource.seoDescription,
       path: resourcePath(resource.slug),
       locale: "es",
+      // Imagen propia para redes si el recurso la declara (p. ej. su portada real).
+      openGraphImage: resource.ogImage,
     });
   }
 

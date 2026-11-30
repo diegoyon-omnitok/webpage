@@ -111,6 +111,41 @@ export type Resource = {
   };
   /** Contenido de prueba pendiente de revisión editorial. */
   isDemo?: boolean;
+
+  /* ── Campos opcionales de la landing (si faltan, se usa el diseño por defecto) ── */
+  /** Etiqueta única de la cabecera en lugar de tipo + temáticas. */
+  eyebrow?: string;
+  /** Título de la landing (H1) cuando difiere del título de la tarjeta. */
+  landingTitle?: string;
+  /** Bajada de la landing cuando difiere de la descripción de la tarjeta. */
+  landingDescription?: string;
+  /** Dato destacado bajo la portada (solo cifras verificadas, con su período). */
+  highlight?: string;
+  /** Título del bloque de bullets en lugar de "En este … aprenderás:". */
+  learningsTitle?: string;
+  /** Línea de alcance bajo los bullets (páginas, fuente, período). */
+  scopeNote?: string;
+  /** Texto del botón de las tarjetas de la biblioteca (por defecto "Ver recurso"). */
+  cardCta?: string;
+  /** Imagen para redes de la landing (por defecto la imagen genérica del sitio). */
+  ogImage?: string;
+  /**
+   * Entrega protegida: el PDF NO está en /public y solo se descarga cuando HubSpot
+   * confirma el envío (ver `src/lib/gated-resources.ts` y `/api/recursos/descarga`).
+   * Exige `hubspotFormId` propio. En móvil el formulario va justo después de la bajada.
+   */
+  gatedDownload?: GatedDownloadCopy;
+};
+
+export type GatedDownloadCopy = {
+  formTitle: string;
+  submitLabel: string;
+  successTitle: string;
+  downloadLabel: string;
+  /** Nombre con el que se guarda el PDF (igual que en `src/lib/gated-resources.ts`). */
+  downloadName: string;
+  fileNote: string;
+  corporateEmailMessage: string;
 };
 
 export const resourceTypeLabels: Record<ResourceType, string> = {
@@ -147,6 +182,69 @@ export const resourceTopicOrder: ResourceTopic[] = [
    ──────────────────────────────────────────────────────────────────────────── */
 
 export const resources: Resource[] = [
+  // ╭──────────────────────────────────────────────────────────────────────╮
+  // │ Black Friday en Chile 2026 · Omnitok Intelligence                     │
+  // │ Fuente de cada cifra: el propio ebook (PDF de 11 páginas, corte del   │
+  // │ lunes 30-11-2026 a las 11:48). 67,1 % con descuento al menos un día   │
+  // │ del evento (27 al 30 de noviembre); 17,5 % de descuento promedio      │
+  // │ entre esos productos; 10 categorías; venta propia (1P) de grandes     │
+  // │ tiendas por departamento. Tiendas y marcas anónimas: no nombrarlas.   │
+  // │ PDF cifrado: private/recursos/black-friday-chile-2026.pdf.enc (clave │
+  // │ GATED_FILES_KEY en Vercel; ver src/lib/gated-resources.ts).           │
+  // ╰──────────────────────────────────────────────────────────────────────╯
+  {
+    slug: "black-friday-chile-2026",
+    title: "Black Friday en Chile 2026",
+    type: "estudio",
+    topics: ["retail", "ecommerce", "digital-shelf", "analytics"],
+    description:
+      "Descubre cómo cambiaron los descuentos, los precios y la disponibilidad en diez categorías durante el evento.",
+    eyebrow: "Estudio Omnitok Intelligence · Chile · 2026",
+    landingTitle: "Black Friday en Chile 2026: descuentos, dispersión de precios y disponibilidad",
+    landingDescription:
+      "¿Qué tan competitiva fue una oferta durante el Black Friday? Seguimos diez categorías en las principales tiendas por departamento de Chile para ver cuánto descontaron los productos, cuánto varió el precio de un mismo producto entre tiendas y qué productos dejaron de estar visibles durante el evento.",
+    highlight:
+      "El 67,1 % de los productos analizados tuvo descuento al menos un día del evento (27 al 30 de noviembre). Entre esos productos, el descuento promedio fue de 17,5 %.",
+    learningsTitle: "Qué encontrarás en el ebook",
+    learnings: [
+      "La evolución diaria de los precios durante noviembre y las diferencias de descuento por categoría.",
+      "Cuánto más costaba el mismo producto en la tienda más cara frente a la más barata, antes y durante el evento.",
+      "Qué proporción de los productos publicados antes del Black Friday dejó de verse en al menos una tienda.",
+      "Cinco recomendaciones para marcas sobre descuentos, dispersión, competencia, disponibilidad y visibilidad en búsquedas.",
+    ],
+    scopeNote:
+      "PDF de 11 páginas · Venta directa de las tiendas · Datos del 1 al 30 de noviembre de 2026, con corte el lunes 30 a las 11:48.",
+    // Portada real: primera página del ebook, rasterizada a 1600 px desde su fuente.
+    cover: "/recursos/black-friday-chile-2026-portada.jpg",
+    coverAlt:
+      "Portada del estudio Black Friday en Chile de Omnitok Intelligence, edición 2026: un equipo revisa reportes impresos y gráficos en una mesa de trabajo",
+    coverAspect: "page",
+    ogImage: "/recursos/black-friday-chile-2026-portada.jpg",
+    cardCta: "Ver estudio",
+    date: "2026-11-30",
+    featured: false,
+    seoTitle: "Black Friday en Chile 2026: estudio de precios | Omnitok",
+    seoDescription:
+      "Estudio Omnitok Intelligence: descuentos, dispersión de precios y disponibilidad en diez categorías durante el Black Friday 2026 en Chile. Descárgalo gratis.",
+    // Formulario propio "LATAM | Descarga ebook | Black Friday Chile 2026" (firstname,
+    // lastname, email; bloquea correos gratuitos). Vacío = la descarga queda bloqueada.
+    hubspotFormId: "a1c218ce-11e9-4cb7-94dd-0be5e37b9362",
+    ebookIdentifier: "black-friday-chile-2026",
+    relatedResources: ["estado-digital-shelf-chile-2026"],
+    productCta: {
+      href: "/es/digital-shelf-analytics",
+      label: "Conoce Omnitok DSA",
+    },
+    gatedDownload: {
+      formTitle: "Descarga el estudio completo",
+      submitLabel: "Descargar el ebook",
+      successTitle: "Gracias. Tu ebook está listo",
+      downloadLabel: "Descargar PDF",
+      downloadName: "Black Friday Chile 2026 - corte al 30.pdf",
+      fileNote: "PDF de 11 páginas. Puedes compartirlo con tu equipo.",
+      corporateEmailMessage: "Ingresa tu correo corporativo para descargar el estudio",
+    },
+  },
   // ╭──────────────────────────────────────────────────────────────────────╮
   // │ Estado del Digital Shelf en Chile 2026                                │
   // │ Cifras entregadas por el equipo de Omnitok (no modificar sin validar):│

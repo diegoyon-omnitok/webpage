@@ -240,7 +240,7 @@ export const resources: Resource[] = [
       submitLabel: "Descargar el ebook",
       successTitle: "Gracias. Tu ebook está listo",
       downloadLabel: "Descargar PDF",
-      downloadName: "Black Friday Chile 2026 - corte al 30.pdf",
+      downloadName: "Estudio Omnitok Black Friday.pdf",
       fileNote: "PDF de 11 páginas. Puedes compartirlo con tu equipo.",
       corporateEmailMessage: "Ingresa tu correo corporativo para descargar el estudio",
     },

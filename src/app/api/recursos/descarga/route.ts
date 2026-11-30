@@ -151,7 +151,7 @@ export async function POST(request: Request) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Length": String(pdf.length),
-      "Content-Disposition": `attachment; filename="${gated.downloadName}"`,
+      "Content-Disposition": `attachment; filename="${resource.gatedDownload.downloadName}"`,
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
     },

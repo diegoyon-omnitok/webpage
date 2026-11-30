@@ -20,17 +20,12 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export type GatedFile = {
-  /** Archivo cifrado dentro de `private/recursos/`. */
+  /** Archivo cifrado dentro de `private/recursos/`. El nombre de descarga está en `gatedDownload`. */
   file: string;
-  /** Nombre con el que se descarga. */
-  downloadName: string;
 };
 
 export const GATED_FILES: Record<string, GatedFile> = {
-  "black-friday-chile-2026": {
-    file: "black-friday-chile-2026.pdf.enc",
-    downloadName: "Black Friday Chile 2026 - corte al 30.pdf",
-  },
+  "black-friday-chile-2026": { file: "black-friday-chile-2026.pdf.enc" },
 };
 
 /** Formato del archivo cifrado: "OMNIGF01" (8 bytes) + IV (12) + etiqueta GCM (16) + datos. */

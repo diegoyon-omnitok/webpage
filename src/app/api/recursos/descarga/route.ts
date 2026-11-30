@@ -53,8 +53,11 @@ function clientIp(request: Request): string | undefined {
   return /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : undefined;
 }
 
-function jsonError(status: number, code: string) {
-  return NextResponse.json({ ok: false, code }, { status, headers: { "Cache-Control": "no-store" } });
+function jsonError(status: number, code: string, reason?: string) {
+  return NextResponse.json(
+    { ok: false, code, ...(reason ? { reason } : {}) },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 type HubSpotError = { errorType?: string; message?: string };
@@ -89,9 +92,10 @@ export async function POST(request: Request) {
   try {
     pdf = await readGatedFile(gated);
   } catch (error) {
-    const reason = error instanceof GatedFileError ? error.message : "error al leer el archivo";
-    console.error(`[recursos] El PDF protegido de "${slug}" no está disponible: ${reason}.`);
-    return jsonError(500, "file_unavailable");
+    const failure = error instanceof GatedFileError ? error : null;
+    console.error(`[recursos] El PDF protegido de "${slug}" no está disponible: ${failure?.message ?? "error al leer el archivo"}.`);
+    // `reason` (missing_key, missing_file…) no revela nada sensible y permite diagnosticar sin logs.
+    return jsonError(500, "file_unavailable", failure?.reason);
   }
 
   const canonical = `${SITE_URL}${resourcePath(slug)}`;

@@ -39,14 +39,24 @@ const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const HEADER_BYTES = MAGIC.length + IV_BYTES + TAG_BYTES;
 
+/** Causa del fallo, sin datos sensibles: la API la devuelve para poder diagnosticar desde fuera. */
+export type GatedFileFailure = "missing_key" | "invalid_key" | "missing_file" | "bad_format" | "decrypt_failed";
+
 /** Error sin datos sensibles: el mensaje se puede registrar tal cual. */
-export class GatedFileError extends Error {}
+export class GatedFileError extends Error {
+  readonly reason: GatedFileFailure;
+
+  constructor(reason: GatedFileFailure, message: string) {
+    super(message);
+    this.reason = reason;
+  }
+}
 
 function gatedFilesKey(): Buffer {
   const raw = process.env.GATED_FILES_KEY?.trim();
-  if (!raw) throw new GatedFileError("falta la variable de entorno GATED_FILES_KEY");
+  if (!raw) throw new GatedFileError("missing_key", "falta la variable de entorno GATED_FILES_KEY");
   const key = Buffer.from(raw, "base64");
-  if (key.length !== 32) throw new GatedFileError("GATED_FILES_KEY no es una clave de 32 bytes en base64");
+  if (key.length !== 32) throw new GatedFileError("invalid_key", "GATED_FILES_KEY no es una clave de 32 bytes en base64");
   return key;
 }
 
@@ -57,10 +67,10 @@ export async function readGatedFile(gated: GatedFile): Promise<Buffer> {
   try {
     data = await readFile(path.join(process.cwd(), "private", "recursos", gated.file));
   } catch {
-    throw new GatedFileError(`no se encontró private/recursos/${gated.file}`);
+    throw new GatedFileError("missing_file", `no se encontró private/recursos/${gated.file}`);
   }
   if (data.length <= HEADER_BYTES || !data.subarray(0, MAGIC.length).equals(MAGIC)) {
-    throw new GatedFileError(`private/recursos/${gated.file} no tiene el formato cifrado esperado`);
+    throw new GatedFileError("bad_format", `private/recursos/${gated.file} no tiene el formato cifrado esperado`);
   }
 
   try {
@@ -71,6 +81,6 @@ export async function readGatedFile(gated: GatedFile): Promise<Buffer> {
     if (!pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))) throw new Error("no es un PDF");
     return pdf;
   } catch {
-    throw new GatedFileError(`no se pudo descifrar private/recursos/${gated.file} (¿clave distinta?)`);
+    throw new GatedFileError("decrypt_failed", `no se pudo descifrar private/recursos/${gated.file} (¿clave distinta?)`);
   }
 }

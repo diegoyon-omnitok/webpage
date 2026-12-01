@@ -16,7 +16,8 @@
  *       `hubspotFormId`. Si se deja vacío, la landing muestra un aviso interno
  *       en lugar de un formulario roto.
  *    4. `ebookIdentifier` es el valor que viaja a HubSpot en el campo oculto
- *       `recurso_descargado`. Usar el mismo string que el slug.
+ *       `recurso_descargado`. Por defecto, el mismo string que el slug; los estudios
+ *       Black Friday usan el nombre que pidió Marketing ("Black Friday Perú 2026").
  *
  *  NOTA: el contenido marcado como DEMO es de prueba y debe revisarse antes de
  *  difundirlo. No incluir estadísticas, porcentajes ni datos de clientes que no
@@ -142,8 +143,10 @@ export type GatedDownloadCopy = {
   submitLabel: string;
   successTitle: string;
   downloadLabel: string;
-  /** Nombre con el que se guarda el PDF (igual que en `src/lib/gated-resources.ts`). */
+  /** Nombre real del PDF (al guardarlo o abrirlo). */
   downloadName: string;
+  /** true = el botón final abre el PDF en otra pestaña ("Abrir…"); si no, lo descarga. */
+  openInNewTab?: boolean;
   fileNote: string;
   corporateEmailMessage: string;
 };
@@ -182,6 +185,85 @@ export const resourceTopicOrder: ResourceTopic[] = [
    ──────────────────────────────────────────────────────────────────────────── */
 
 export const resources: Resource[] = [
+  // ╭──────────────────────────────────────────────────────────────────────╮
+  // │ Black Friday en Perú 2026 · Omnitok Intelligence                      │
+  // │ Fuente de cada cifra: el propio ebook (PDF de 11 páginas, corte del   │
+  // │ domingo 29-11-2026 a las 14:31) y su verificación independiente:      │
+  // │ 2.754 productos comparables; 50,9 % con descuento al menos un día;    │
+  // │ 11,2 % de descuento promedio entre los rebajados; 4,3 % de baja       │
+  // │ promedio de todos; dispersión 11,5 % (evento) frente a 11,9 % (antes);│
+  // │ 2,37 % (106 de 4.470) dejó de verse; 3 tiendas; 10 categorías.        │
+  // │ Tiendas, marketplaces y marcas anónimas: no nombrarlas en ningún      │
+  // │ texto público (incluidos metadatos y textos alternativos).            │
+  // │ PDF cifrado: private/recursos/black-friday-peru-2026.pdf.enc.         │
+  // ╰──────────────────────────────────────────────────────────────────────╯
+  {
+    slug: "black-friday-peru-2026",
+    title: "Black Friday en Perú 2026",
+    type: "estudio",
+    topics: ["retail", "ecommerce", "digital-shelf", "analytics"],
+    description:
+      "Descubre cuánto bajaron los precios, cuánto variaron entre tiendas y qué productos dejaron de verse durante el Black Friday en Perú.",
+    eyebrow: "Estudio Omnitok Intelligence · Perú · 2026",
+    landingTitle: "Black Friday en Perú 2026: descuentos, dispersión de precios y disponibilidad",
+    landingDescription:
+      "Durante el fin de semana de Black Friday, uno de cada dos productos analizados en Perú tuvo descuento. ¿Cuánto bajaron los que entraron en oferta y cuánto cambió el precio promedio al considerar todos los productos? Omnitok siguió la venta directa de tres de las principales tiendas por departamento del país para responderlo.",
+    learnings: [],
+    scopeNote:
+      "El estudio cubre la venta propia del viernes 27 al domingo 29 de noviembre de 2026, hasta la última captura del domingo a las 14:31. El lunes 30 aparece en la curva mensual como referencia posterior.",
+    summary: {
+      paragraphs: [],
+      findingsTitle: "Qué pasó durante el Black Friday en Perú",
+      findings: [
+        {
+          label: "Descuentos",
+          text: "El 50,9 % de los 2.754 productos comparables tuvo descuento al menos un día. Entre los que bajaron, el descuento promedio fue de 11,2 %. Al considerar todos los productos, la baja promedio fue de 4,3 %.",
+        },
+        {
+          label: "Dispersión de precios",
+          text: "Durante el evento, un mismo producto costó en promedio un 11,5 % más en la tienda más cara que en la más barata. En los días previos, esa diferencia fue de 11,9 %.",
+        },
+        {
+          label: "Disponibilidad",
+          text: "El 2,37 % de los productos visibles el jueves previo dejó de aparecer en al menos una de sus tiendas durante el fin de semana.",
+        },
+      ],
+      downloadInvite:
+        "Descarga el ebook para ver cómo evolucionaron los precios durante noviembre y comparar los resultados de diez categorías, desde notebooks y smartphones hasta perfumes y cremas.",
+    },
+    // Portada real: primera página del ebook (carrito sobre el teclado), rasterizada a 1600 px.
+    cover: "/recursos/black-friday-peru-2026-portada.jpg",
+    coverAlt:
+      "Portada del estudio Black Friday en Perú de Omnitok Intelligence, edición 2026: un carrito de compras en miniatura sobre el teclado de un notebook",
+    coverAspect: "page",
+    // 1200 × 627 con la portada completa: LinkedIn recorta a 1,91:1 y así no corta la portada.
+    ogImage: "/recursos/black-friday-peru-2026-compartir.jpg",
+    cardCta: "Ver estudio",
+    date: "2026-12-01",
+    featured: false,
+    seoTitle: "Black Friday en Perú 2026: estudio de precios | Omnitok",
+    seoDescription:
+      "Estudio Omnitok Intelligence: descuentos, dispersión de precios y disponibilidad durante el Black Friday 2026 en Perú, en diez categorías. Descárgalo gratis.",
+    // Formulario propio "LATAM | Descarga ebook | Black Friday Perú 2026" (firstname, lastname,
+    // email + recurso_descargado oculto; bloquea correos gratuitos).
+    hubspotFormId: "d95789b9-d61f-48b9-9430-27af0c9a40f0",
+    ebookIdentifier: "Black Friday Perú 2026",
+    relatedResources: ["black-friday-chile-2026", "estado-digital-shelf-chile-2026"],
+    productCta: {
+      href: "/es/digital-shelf-analytics",
+      label: "Conoce Omnitok DSA",
+    },
+    gatedDownload: {
+      formTitle: "Descarga el estudio completo",
+      submitLabel: "Descargar el ebook",
+      successTitle: "Tu ebook está listo",
+      downloadLabel: "Abrir el ebook de Perú",
+      downloadName: "Estudio Omnitok Black Friday Perú.pdf",
+      openInNewTab: true,
+      fileNote: "PDF de 11 páginas. Puedes compartirlo con tu equipo.",
+      corporateEmailMessage: "Ingresa tu correo corporativo para descargar el estudio",
+    },
+  },
   // ╭──────────────────────────────────────────────────────────────────────╮
   // │ Black Friday en Chile 2026 · Omnitok Intelligence                     │
   // │ Fuente de cada cifra: el propio ebook (PDF de 11 páginas, corte del   │
@@ -227,10 +309,10 @@ export const resources: Resource[] = [
     seoDescription:
       "Estudio Omnitok Intelligence: descuentos, dispersión de precios y disponibilidad en diez categorías durante el Black Friday 2026 en Chile. Descárgalo gratis.",
     // Formulario propio "LATAM | Descarga ebook | Black Friday Chile 2026" (firstname,
-    // lastname, email; bloquea correos gratuitos). Vacío = la descarga queda bloqueada.
+    // lastname, email + recurso_descargado oculto; bloquea correos gratuitos).
     hubspotFormId: "a1c218ce-11e9-4cb7-94dd-0be5e37b9362",
-    ebookIdentifier: "black-friday-chile-2026",
-    relatedResources: ["estado-digital-shelf-chile-2026"],
+    ebookIdentifier: "Black Friday Chile 2026",
+    relatedResources: ["black-friday-peru-2026", "estado-digital-shelf-chile-2026"],
     productCta: {
       href: "/es/digital-shelf-analytics",
       label: "Conoce Omnitok DSA",

@@ -5,9 +5,14 @@
  *
  * El repositorio es público, así que el PDF nunca se sube en claro: en `private/recursos/` va
  * cifrado (AES-256-GCM, extensión `.enc`) y la clave vive solo en la variable de entorno
- * `GATED_FILES_KEY` de Vercel (32 bytes en base64). La ruta `POST /api/recursos/descarga`
- * descifra el archivo, envía los datos a HubSpot desde el servidor y, únicamente si HubSpot
- * responde que el envío quedó registrado, devuelve el PDF en la misma respuesta.
+ * `GATED_FILES_KEY` de Vercel (32 bytes en base64).
+ *
+ * Recorrido:
+ *   1. `POST /api/recursos/descarga` comprueba que el PDF se puede descifrar, envía los datos a
+ *      HubSpot desde el servidor y, solo si HubSpot confirma el envío, responde con un enlace
+ *      firmado (`signDownloadLink`) que vence en 24 horas.
+ *   2. `GET /api/recursos/descarga?recurso=<slug>&token=<firma>` valida la firma y entrega el
+ *      PDF con su nombre real (se abre en el visor del navegador o se descarga).
  * `next.config.ts` incluye la carpeta en la función (outputFileTracingIncludes).
  *
  * Para agregar uno:
@@ -15,7 +20,7 @@
  *   2. Sumar la entrada aquí.
  *   3. En `src/data/resources.ts`, declarar `gatedDownload` y el `hubspotFormId` propio del recurso.
  */
-import { createDecipheriv } from "node:crypto";
+import { createDecipheriv, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -26,6 +31,7 @@ export type GatedFile = {
 
 export const GATED_FILES: Record<string, GatedFile> = {
   "black-friday-chile-2026": { file: "black-friday-chile-2026.pdf.enc" },
+  "black-friday-peru-2026": { file: "black-friday-peru-2026.pdf.enc" },
 };
 
 /** Formato del archivo cifrado: "OMNIGF01" (8 bytes) + IV (12) + etiqueta GCM (16) + datos. */
@@ -78,4 +84,45 @@ export async function readGatedFile(gated: GatedFile): Promise<Buffer> {
   } catch {
     throw new GatedFileError("decrypt_failed", `no se pudo descifrar private/recursos/${gated.file} (¿clave distinta?)`);
   }
+}
+
+/* ── Enlace de descarga firmado ──────────────────────────────────────────────
+   Solo se emite después de que HubSpot confirma el envío. Firma HMAC-SHA256 de
+   "<slug>.<vencimiento>" con una clave derivada de GATED_FILES_KEY (HKDF), así no
+   hace falta otra variable de entorno. */
+
+/** Vigencia del enlace: el visitante puede abrirlo durante 24 horas. */
+export const DOWNLOAD_LINK_TTL_SECONDS = 24 * 60 * 60;
+
+const TOKEN_PATTERN = /^(\d{9,12})\.([A-Za-z0-9_-]{43})$/;
+
+function linkSignature(slug: string, expiresAt: number): Buffer {
+  const signingKey = Buffer.from(hkdfSync("sha256", gatedFilesKey(), "omnitok-recursos", "enlace-descarga-v1", 32));
+  return createHmac("sha256", signingKey).update(`${slug}.${expiresAt}`).digest();
+}
+
+/** Devuelve el token `<vencimiento>.<firma>` para el recurso. */
+export function signDownloadLink(slug: string, now = Date.now()): string {
+  const expiresAt = Math.floor(now / 1000) + DOWNLOAD_LINK_TTL_SECONDS;
+  return `${expiresAt}.${linkSignature(slug, expiresAt).toString("base64url")}`;
+}
+
+/** true solo si el token es de este recurso, no venció y la firma coincide. */
+export function verifyDownloadLink(slug: string, token: string, now = Date.now()): boolean {
+  const match = TOKEN_PATTERN.exec(token);
+  if (!match) return false;
+  const expiresAt = Number(match[1]);
+  if (expiresAt * 1000 < now) return false;
+  const given = Buffer.from(match[2], "base64url");
+  const expected = linkSignature(slug, expiresAt);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/** Content-Disposition con nombre ASCII de respaldo y el nombre real en UTF-8 (RFC 6266/5987). */
+export function contentDisposition(type: "inline" | "attachment", fileName: string): string {
+  const ascii = fileName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7e]|["\\]/g, "_");
+  return `${type}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
 }

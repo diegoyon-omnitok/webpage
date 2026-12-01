@@ -19,6 +19,11 @@ export default function ResourceSummary({ resource }: { resource: Resource }) {
   if (!summary) return null;
 
   const noun = resourceNounBare(resource.type);
+  // Sin gancho ni párrafos, los hallazgos abren la sección: su título pasa a ser el H2.
+  const hasIntro = Boolean(summary.hook) || summary.paragraphs.length > 0 || Boolean(summary.stats?.length);
+  const FindingsHeading = summary.hook ? "h3" : "h2";
+  const FindingLabel = summary.hook ? "h4" : "h3";
+  const threeFindings = summary.findings?.length === 3;
 
   function handleDownloadClick() {
     trackEvent("ebook_cta_click", {
@@ -43,13 +48,15 @@ export default function ResourceSummary({ resource }: { resource: Resource }) {
           </h2>
         ) : null}
 
-        <div className="mt-6 max-w-3xl space-y-5">
-          {summary.paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)} className="text-[16px] leading-[1.8] text-gray-600">
-              {paragraph}
-            </p>
-          ))}
-        </div>
+        {summary.paragraphs.length > 0 ? (
+          <div className="mt-6 max-w-3xl space-y-5">
+            {summary.paragraphs.map((paragraph) => (
+              <p key={paragraph.slice(0, 40)} className="text-[16px] leading-[1.8] text-gray-600">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        ) : null}
 
         {/* ── Cifras del estudio ── */}
         {summary.stats && summary.stats.length > 0 ? (
@@ -68,14 +75,16 @@ export default function ResourceSummary({ resource }: { resource: Resource }) {
 
         {/* ── Hallazgos ── */}
         {summary.findings && summary.findings.length > 0 ? (
-          <div className="mt-14">
+          <div className={hasIntro ? "mt-14" : "mt-3"}>
             {summary.findingsTitle ? (
-              <h3 className="text-xl font-bold text-gray-900 lg:text-2xl">
+              <FindingsHeading className="text-xl font-bold text-gray-900 lg:text-2xl">
                 {summary.findingsTitle}
-              </h3>
+              </FindingsHeading>
             ) : null}
 
-            <div className="mt-7 grid max-w-4xl gap-5 sm:grid-cols-2">
+            <div
+              className={`mt-7 grid gap-5 sm:grid-cols-2 ${threeFindings ? "lg:grid-cols-3" : "max-w-4xl"}`}
+            >
               {summary.findings.map((finding, index) => (
                 <article
                   key={finding.label}
@@ -88,7 +97,7 @@ export default function ResourceSummary({ resource }: { resource: Resource }) {
                     >
                       {index + 1}
                     </span>
-                    <h4 className="text-base font-bold text-gray-900">{finding.label}</h4>
+                    <FindingLabel className="text-base font-bold text-gray-900">{finding.label}</FindingLabel>
                   </div>
                   <p className="mt-3.5 text-[15px] leading-relaxed text-gray-600">
                     {finding.text}

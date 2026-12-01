@@ -192,10 +192,13 @@ export default function LatamResourceLandingPage({ resource }: { resource: Resou
                       </li>
                     ))}
                   </ul>
-                  {resource.scopeNote ? (
-                    <p className="mt-6 text-sm leading-relaxed text-gray-500">{resource.scopeNote}</p>
-                  ) : null}
                 </div>
+              ) : null}
+
+              {resource.scopeNote ? (
+                <p className={`${resource.learnings.length > 0 ? "mt-6" : "mt-7"} text-sm leading-relaxed text-gray-500`}>
+                  {resource.scopeNote}
+                </p>
               ) : null}
             </div>
 

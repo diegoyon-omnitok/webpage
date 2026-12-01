@@ -5,15 +5,17 @@
  *
  * A diferencia de ResourceDownloadForm, el PDF no tiene URL pública: el formulario envía los
  * datos a `POST /api/recursos/descarga`, que los registra en HubSpot desde el servidor y solo
- * si HubSpot confirma el envío devuelve el archivo. Mientras tanto la descarga sigue bloqueada:
- * un formulario incompleto, un correo personal o un error de envío nunca habilitan el PDF.
+ * si HubSpot confirma el envío devuelve un enlace firmado al archivo (vence en 24 horas).
+ * Mientras tanto la descarga sigue bloqueada: un formulario incompleto, un correo personal o
+ * un error de envío nunca habilitan el PDF.
  *
  * Campos: Nombre, Apellido y Correo corporativo (firstname, lastname, email), todos obligatorios.
+ * Además viajan los utm_* de la URL y, desde el servidor, el recurso (`recurso_descargado`).
  */
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, Loader2 } from "lucide-react";
+import { BookOpen, Download, Loader2 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { EMAIL_PATTERN, isFreeEmail } from "@/lib/free-email-domains";
 import { canonicalRoutes } from "@/lib/markets";
@@ -30,9 +32,17 @@ const FIELDS: { name: FieldName; label: string; type: string; autoComplete: stri
 
 const EMPTY: Values = { firstname: "", lastname: "", email: "" };
 
+const UTM_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+
 function readHubSpotCookie(): string | undefined {
   const match = document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/);
   return match?.[1];
+}
+
+/** utm_* de la URL actual (solo los presentes), para atribuir la conversión a su campaña. */
+function readCampaignParams(): Record<string, string> {
+  const params = new URLSearchParams(window.location.search);
+  return Object.fromEntries(UTM_FIELDS.flatMap((name) => (params.get(name) ? [[name, params.get(name) as string]] : [])));
 }
 
 export default function GatedResourceDownloadForm({
@@ -51,11 +61,6 @@ export default function GatedResourceDownloadForm({
   const started = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-
-  // Libera el archivo en memoria al salir de la página.
-  useEffect(() => () => {
-    if (fileUrl) URL.revokeObjectURL(fileUrl);
-  }, [fileUrl]);
 
   useEffect(() => {
     if (status === "ready") successRef.current?.focus();
@@ -101,18 +106,20 @@ export default function GatedResourceDownloadForm({
           email: values.email.trim(),
           hutk: readHubSpotCookie(),
           pageUri: window.location.href,
+          utm: readCampaignParams(),
         }),
       });
 
-      if (response.ok && (response.headers.get("content-type") ?? "").includes("application/pdf")) {
-        const blob = await response.blob();
-        setFileUrl(URL.createObjectURL(blob));
+      const detail = (await response.json().catch(() => ({}))) as { code?: string; url?: string };
+
+      // HubSpot confirmó el envío: el servidor devuelve el enlace firmado al PDF.
+      if (response.ok && typeof detail.url === "string" && detail.url.startsWith("/api/recursos/descarga?")) {
+        setFileUrl(detail.url);
         setStatus("ready");
         trackEvent("ebook_form_submit", { resource_slug: slug, resource_title: resourceTitle });
         return;
       }
 
-      const detail = (await response.json().catch(() => ({}))) as { code?: string };
       if (response.status === 422) {
         const message = detail.code === "invalid_email" ? "Revisa el formato del correo." : copy.corporateEmailMessage;
         const fieldErrors = { email: message };
@@ -150,11 +157,13 @@ export default function GatedResourceDownloadForm({
         <h2 className="mt-5 text-2xl font-bold text-gray-900">{copy.successTitle}</h2>
         <a
           href={fileUrl}
-          download={copy.downloadName}
+          // "Abrir": el PDF se abre en otra pestaña (visor del navegador). Si no, se descarga.
+          {...(copy.openInNewTab ? { target: "_blank", rel: "noopener" } : { download: copy.downloadName })}
           onClick={() => trackEvent("ebook_download", { resource_slug: slug, resource_title: resourceTitle })}
           className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl gradient-brand px-6 py-3.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
         >
-          <Download size={16} aria-hidden="true" /> {copy.downloadLabel}
+          {copy.openInNewTab ? <BookOpen size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}{" "}
+          {copy.downloadLabel}
         </a>
         <p className="mt-4 text-sm leading-relaxed text-gray-600">{copy.fileNote}</p>
       </div>

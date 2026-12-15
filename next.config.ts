@@ -11,6 +11,24 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/recursos/descarga": ["./private/recursos/**/*"],
   },
+  // Demos antes/después para clientes: public/demos/<cliente-tienda>/index.html se sirve en
+  // /demos/<cliente-tienda>. Solo se llega con el enlace (sin menú ni sitemap) y no se indexa.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/demos/:slug", destination: "/demos/:slug/index.html" }],
+    };
+  },
+  async headers() {
+    return [
+      {
+        source: "/demos/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     root: projectRoot,
     resolveAlias: {
